@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Research Agent - Phân Tích Nghiên Cứu</title>
+    <link rel="stylesheet" href="/static/main.css">
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+        <div class="sidebar-header">
+            <span class="logo">🔍</span>
+            <span class="brand-text">Research Agent</span>
+        </div>
+        <ul class="nav-menu">
+            <li><a href="#home">Trang Chủ</a></li>
+            <li><a href="#features">Tính Năng</a></li>
+            <li><a href="#guide">Hướng Dẫn</a></li>
+            <li><a href="#about" onclick="showAbout()">Về Chúng Tôi</a></li>
+        </ul>
+    </nav>
+
+    <div class="main-content">
+        <div class="container">
+        <!-- Hero Section -->
+        <div class="hero-section">
+            <div class="hero-content">
+                <h1>🔍 Research Agent</h1>
+                <p class="hero-subtitle">Phân tích chủ đề nghiên cứu tự động</p>
+            </div>
+        </div>
+
+        <!-- Form Section -->
+        <div class="form-section">
+            <div class="form-title-bar">
+                <h2 style="margin: 0;">🎯 Bắt Đầu</h2>
+            </div>
+            <form method="post" action="/query" id="searchForm">
+                <div class="form-group">
+                    <label for="query">Nhập chủ đề:</label>
+                    <textarea 
+                        id="query" 
+                        name="user_query" 
+                        placeholder="Ví dụ: Machine Learning&#10;hoặc: Blockchain"
+                    >{{ query }}</textarea>
+                </div>
+                <div class="button-group">
+                    <button type="submit" id="searchBtn" class="btn-primary">🔎 Tìm Kiếm</button>
+                    <button type="reset" class="btn-secondary">🔄 Xóa</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Results Section -->
+        {% if answer %}
+            <div class="content-section">
+                <div class="section-header" style="border-top-color: #667eea;">
+                    <h2>📊 Sử dụng AI</h2>
+                    <span class="section-subtitle">VN</span>
+                </div>
+                <div class="markdown">{{ answer | safe }}</div>
+            </div>
+        {% endif %}
+
+        <!-- Vietnamese Report Section -->
+        {% if debug and debug.get('vietnamese_report') %}
+            <div class="content-section">
+                <div class="section-header" style="border-top-color: #17a2b8;">
+                    <h2>📋 Tiếng Việt</h2>
+                </div>
+                <div class="markdown">{{ debug.get('vietnamese_report') | safe }}</div>
+            </div>
+        {% endif %}
+
+        <!-- Khái Niệm & Ứng dụng Section -->
+        {% if debug and debug.get('vietnamese_report') %}
+            <div class="content-section">
+                <div class="section-header" style="border-top-color: #dc3545;">
+                    <h2>💡 Khái Niệm</h2>
+                    <span class="section-subtitle">& Ứng dụng</span>
+                </div>
+                <div class="markdown">
+                    <p><em>Nội dung được trích xuất từ báo cáo tiếng Việt</em></p>
+                </div>
+            </div>
+        {% endif %}
+
+        <!-- Export Files Section -->
+        {% if exports %}
+            <div class="content-section">
+                <div class="section-header" style="border-top-color: #17a2b8;">
+                    <h2>⬇️ Xuất File</h2>
+                    <span class="section-subtitle">MD, JSON</span>
+                </div>
+                <ul class="export-list">
+                    {% for key, value in exports.items() %}
+                        {% set url_path = value | replace('\\', '/') %}
+                        {% if key == 'vietnamese_report' %}
+                            <li class="export-item vietnamese">
+                                <div class="export-name">
+                                    <strong>📄 Báo Cáo Việt</strong>
+                                    <small>{{ value.split('/')[-1] }}</small>
+                                </div>
+                                <a href="/download?path={{ url_path }}" download class="download-btn vietnamese">
+                                    ⬇️ Tải
+                                </a>
+                            </li>
+                        {% elif key == 'markdown' %}
+                            <li class="export-item">
+                                <div class="export-name">
+                                    <strong>📄 Markdown</strong>
+                                    <small>{{ value.split('/')[-1] }}</small>
+                                </div>
+                                <a href="/download?path={{ url_path }}" download class="download-btn">
+                                    ⬇️ Tải
+                                </a>
+                            </li>
+                        {% elif key == 'json' %}
+                            <li class="export-item">
+                                <div class="export-name">
+                                    <strong>📋 JSON</strong>
+                                    <small>{{ value.split('/')[-1] }}</small>
+                                </div>
+                                <a href="/download?path={{ url_path }}" download class="download-btn">
+                                    ⬇️ Tải
+                                </a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+
+        <!-- Papers Section -->
+        {% if papers %}
+            <div class="content-section">
+                <div class="section-header" style="border-top-color: #28a745;">
+                    <h2>📚 Bài Báo Liên Quan</h2>
+                    <span class="section-subtitle">Links Truy Cập</span>
+                </div>
+                <ul class="papers-list">
+                    {% for paper in papers %}
+                        <li class="paper-item">
+                            <div class="paper-content">
+                                <h4><a href="{{ paper.url }}" target="_blank" rel="noopener">{{ paper.title }}</a></h4>
+                                <p class="paper-abstract">{{ paper.abstract }}</p>
+                                <small class="paper-source">Nguồn: {{ paper.source }}</small>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2025 Research Agent</p>
+        </div>
+    </footer>
+    </div>
+
+    <!-- About Modal -->
+    <div id="aboutModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeAbout()">&times;</span>
+            <h2>ℹ️ Về Research Agent</h2>
+            <p><strong>Công cụ tự động phân tích chủ đề nghiên cứu</strong></p>
+            <h3>Tính Năng</h3>
+            <ul>
+                <li>🔎 Tìm kiếm bài báo</li>
+                <li>📚 Trích xuất nội dung</li>
+                <li>🤖 Phân tích AI</li>
+                <li>🇻🇳 Báo cáo Việt</li>
+            </ul>
+            <h3>Công Nghệ</h3>
+            <ul>
+                <li>Python + FastAPI</li>
+                <li>Ollama LLM</li>
+                <li>PyMuPDF + BeautifulSoup</li>
+            </ul>
+        </div>
+    </div>
+
+    <script src="/static/main.js"></script>
+</body>
+</html>
